@@ -4,12 +4,9 @@ const cors = require('cors');
 const app = express();
 const PORT = 3000;
 
-// Configurações Middleware
-app.use(cors()); // Permite que o App (Frontend) acesse a API
-app.use(express.json()); // Permite ler JSON no corpo das requisições
+app.use(cors()); 
+app.use(express.json()); 
 
-// --- BANCO DE DADOS (Simulado em Memória) ---
-// Nota: Se reiniciar o servidor, os dados voltam ao estado inicial.
 let todos = [
   { 
     id: 1, 
@@ -19,14 +16,11 @@ let todos = [
   }
 ];
 
-// --- ROTAS DA API ---
 
-// 1. LISTAR (GET)
 app.get('/todos', (req, res) => {
   res.json(todos);
 });
 
-// 2. CRIAR (POST)
 app.post('/todos', (req, res) => {
   const { title, description } = req.body;
 
@@ -35,28 +29,24 @@ app.post('/todos', (req, res) => {
   }
 
   const newTodo = {
-    id: Date.now(), // Gera ID único
+    id: Date.now(), 
     title,
-    description: description || "", // Se não vier descrição, fica vazio
+    description: description || "", 
     status: 'opened'
   };
 
   todos.push(newTodo);
   
-  // Retorna a tarefa criada para o frontend adicionar na lista
   res.status(201).json(newTodo); 
 });
 
-// 3. ATUALIZAR (PUT) - Para mudar status ou editar texto
 app.put('/todos/:id', (req, res) => {
   const { id } = req.params;
   const { status, title, description } = req.body;
 
-  // Encontra a tarefa pelo ID
   const taskIndex = todos.findIndex(t => t.id == id);
 
   if (taskIndex > -1) {
-    // Atualiza apenas os campos que foram enviados
     const currentTask = todos[taskIndex];
     
     todos[taskIndex] = {
@@ -72,22 +62,19 @@ app.put('/todos/:id', (req, res) => {
   }
 });
 
-// 4. DELETAR (DELETE)
 app.delete('/todos/:id', (req, res) => {
   const { id } = req.params;
   
-  // Filtra a lista removendo o item com o ID informado
   const initialLength = todos.length;
   todos = todos.filter(t => t.id != id);
 
   if (todos.length < initialLength) {
-    res.status(204).send(); // 204 = No Content (Sucesso sem corpo)
+    res.status(204).send(); 
   } else {
     res.status(404).json({ error: "Tarefa não encontrada" });
   }
 });
 
-// --- INICIAR SERVIDOR ---
 app.listen(PORT, () => {
   console.log(`🔥 Servidor rodando na porta ${PORT}`);
   console.log(`🔗 URL Local: http://localhost:${PORT}`);
